@@ -30,7 +30,7 @@ Import codebook.
 ```{r}
 sh <- excel_sheets("../data/1-source/mhs-codebook-2024.xlsx")
 cb <- lapply(sh, \(x) read_excel(
-  "../data/1-source/mhs-codebook.xlsx",
+  "../data/1-source/mhs-codebook-2024.xlsx",
   sheet = x
 ))
 names(cb) <- sh
@@ -540,13 +540,13 @@ mhsurv <- mhsurv |>
   )
 ```
 
-## Q13: Social isolation
+## Q13: Loneliness
 
 ### Validated method
 
 Score Q13 according to the De Jong Gierveld Loneliness Scale.
 
-#### Emotional loneliness
+Emotional loneliness:
 
 > Count the neutral and positive answers ("more or less", "yes", or "yes!") on items 2, 3, 5, 6, 9, 10. This is the emotional loneliness score.
 
@@ -573,7 +573,7 @@ df <- mhsurv |>
   select(all_of(vars_emo), starts_with("lon_emo"))
 ```
 
-#### Social loneliness
+Social loneliness:
 
 > Count the neutral and negative ("no!", "no", or "more or less") answers on items 1, 4, 7, 8, 11. This is the social loneliness score.
 
@@ -600,7 +600,7 @@ df <- mhsurv |>
   select(all_of(vars_soc), starts_with("lon_soc"))
 ```
 
-#### Total loneliness
+Total loneliness:
 
 > Compute the total loneliness score by taking the sum of the emotional loneliness score and the social loneliness score.
 
@@ -608,7 +608,7 @@ df <- mhsurv |>
 mhsurv$lon_total <- mhsurv$lon_emo + mhsurv$lon_soc
 ```
 
-#### Drop invalid scores
+Drop invalid scores.
 
 > The emotional loneliness score is valid only if the missing emotional loneliness score equals 0.
 The social loneliness score is valid only if the missing social loneliness score equals 0.
@@ -632,16 +632,16 @@ mhsurv <- mhsurv |>
   ))
 ```
 
-#### Binned score (total)
+Binned score (total):
 
 > If desired, the total loneliness score can be categorized into four levels: not lonely (score 0, 1 or 2), moderate lonely (score 3 through 8), severe lonely (score 9 or 10), and very severe lonely (score 11).
 
 ```{r}
 lvl <- c(
-  "Not lonely",
-  "Moderate lonely",
-  "Severe lonely",
-  "Very severe lonely"
+  "Not lonely (0-2)",
+  "Moderate lonely (3-8)",
+  "Severe lonely (9-10)",
+  "Very severe lonely (11)"
 )
 
 mhsurv <- mhsurv |>
@@ -655,23 +655,21 @@ mhsurv <- mhsurv |>
   mutate(lon_total_bin = factor(lon_total_bin, levels = lvl))
 ```
 
-#### Binned scores (emotional & social)
+Binned scores (emotional & social):
 
 ```{r}
-lvl <- c("Low", "Medium", "High")
+lvl <- c("Low (0-1)", "Medium (2-4)", "High (5-6)")
 
 mhsurv <- mhsurv |>
   mutate(lon_emo_bin = case_when(
     lon_emo %in% 0:1 ~ lvl[1],
-    lon_emo %in% 2:3 ~ lvl[2],
-    lon_emo %in% 4:6 ~ lvl[3],
+    lon_emo %in% 2:4 ~ lvl[2],
+    lon_emo %in% 5:6 ~ lvl[3],
     .default = NA
   )) |>
   mutate(lon_emo_bin = factor(lon_emo_bin, levels = lvl))
-```
 
-```{r}
-lvl <- c("Low", "Medium", "High")
+lvl <- c("Low (0-1)", "Medium (2-3)", "High (4-5)")
 
 mhsurv <- mhsurv |>
   mutate(lon_soc_bin = case_when(
